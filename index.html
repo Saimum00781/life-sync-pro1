@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Life Sync Pro Mobile</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f172a">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #020617;
+            color: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Fixed Header Layout */
+        header {
+            background-color: #0f172a;
+            height: 80px;
+            display: grid;
+            grid-template-columns: 48px 1fr auto;
+            align-items: center;
+            padding: env(safe-area-inset-top) 16px 0 16px;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+            z-index: 50;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .header-logo-container {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            border-radius: 14px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .custom-logo-svg {
+            width: 30px;
+            height: 30px;
+            filter: drop-shadow(0 0 5px rgba(129, 140, 248, 0.5));
+        }
+
+        .online-indicator {
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 12px;
+            height: 12px;
+            background-color: #10b981;
+            border: 2px solid #0f172a;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .online-indicator::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        main {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 16px;
+            -webkit-overflow-scrolling: touch;
+            background: radial-gradient(circle_at_50% 0%, #1e1b4b 0%, #020617 70%);
+            padding-bottom: 100px;
+        }
+
+        nav {
+            height: 85px;
+            background-color: #0f172a;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: env(safe-area-inset-bottom);
+            flex-shrink: 0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.65rem;
+            color: #64748b;
+            text-decoration: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item.active { transform: scale(1.1); }
+        .nav-item.active.cal { color: #818cf8; }
+        .nav-item.active.plan { color: #c084fc; }
+        .nav-item.active.digital { color: #22d3ee; }
+        .nav-item.active.log { color: #34d399; }
+
+        .card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 18px;
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 16px;
+        }
+
+        .input-group {
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            padding: 8px 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            color: white;
+            outline: none;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .btn-add {
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.03);
+            padding: 12px 14px;
+            border-radius: 16px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        main::-webkit-scrollbar { width: 0; background: transparent; }
+        
+        /* Themes */
+        .theme-indigo { border-top: 4px solid #6366f1; }
+        .theme-purple { border-top: 4px solid #a855f7; }
+        .theme-pink { border-top: 4px solid #ec4899; }
+        .theme-blue { border-top: 4px solid #3b82f6; }
+        .theme-emerald { border-top: 4px solid #10b981; }
+        .theme-cyan { border-top: 4px solid #06b6d4; }
+        .theme-amber { border-top: 4px solid #f59e0b; }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #4ade80;
+            display: inline-block;
+            margin-right: 6px;
+            box-shadow: 0 0 8px #4ade80;
+        }
+
+        /* Error Overlay Styling */
+        #error-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 6, 23, 0.95);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-logo-container">
+            <svg class="custom-logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="15" fill="#818cf8" />
+                <path d="M50 20C33.4315 20 20 33.4315 20 50C20 66.5685 33.4315 80 50 80C66.5685 80 80 66.5685 80 50" stroke="#818cf8" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 5" />
+                <circle cx="80" cy="50" r="8" fill="#22d3ee" />
+                <circle cx="50" cy="20" r="6" fill="#c084fc" />
+                <circle cx="20" cy="50" r="5" fill="#34d399" />
+            </svg>
+            <div class="online-indicator"></div>
+        </div>
+
+        <div class="flex flex-col justify-center overflow-hidden">
+            <h1 class="font-black text-lg leading-tight tracking-tight whitespace-nowrap">
+                Life Sync <span class="text-indigo-400">Pro</span>
+            </h1>
+            <span class="text-[10px] uppercase font-bold text-slate-500 tracking-widest leading-none">Mobile Hub</span>
+        </div>
+
+        <div id="status" class="flex items-center text-[10px] px-3 py-1.5 bg-indigo-500/10 border border-indigo-500/20 rounded-full text-indigo-400 uppercase font-black">
+            <span class="status-dot"></span>
+            Offline
+        </div>
+    </header>
+
+    <main id="app-content"></main>
+
+    <nav>
+        <div class="nav-item active cal" id="nav-calendar" onclick="switchTab('calendar')">
+            <i data-lucide="calendar"></i><p class="mt-1">Daily</p>
+        </div>
+        <div class="nav-item plan" id="nav-planning" onclick="switchTab('planning')">
+            <i data-lucide="target"></i><p class="mt-1">Goals</p>
+        </div>
+        <div class="nav-item digital" id="nav-screentime" onclick="switchTab('screentime')">
+            <i data-lucide="smartphone"></i><p class="mt-1">Digital</p>
+        </div>
+        <div class="nav-item log" id="nav-analytics" onclick="switchTab('analytics')">
+            <i data-lucide="bar-chart-3"></i><p class="mt-1">Log</p>
+        </div>
+    </nav>
+
+    <!-- UI Overlay for Configuration Warning -->
+    <div id="setup-overlay" style="display: none;">
+        <div id="error-overlay">
+            <div class="card theme-indigo max-w-sm">
+                <i data-lucide="alert-circle" class="w-12 h-12 text-indigo-400 mx-auto mb-4"></i>
+                <h2 class="text-xl font-black mb-2 uppercase">Configuration Required</h2>
+                <p class="text-sm text-slate-400 mb-6">The Firebase API keys are empty. To use this app, you must paste your Firebase Config from the Firebase Console into the source code.</p>
+                <div class="text-[10px] text-left bg-black/40 p-3 rounded-lg font-mono text-indigo-300">
+                    Find: const firebaseConfig = { ... }<br>
+                    Replace with your project keys.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // APP CONFIGURATION
+        // ==============================================================
+        // ENVIRONMENT VARIABLES (Provided when running inside Canvas)
+        const canvasFirebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const canvasAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        const canvasAppId = typeof __app_id !== 'undefined' ? __app_id : 'life-sync-pro-v1';
+
+        // USER CONFIGURATION (Required for standalone hosting)
+        // If you are hosting this yourself, replace the values inside this object:
+        const userFirebaseConfig = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        // Determine which config to use
+        const firebaseConfig = canvasFirebaseConfig || userFirebaseConfig;
+
+        // Validation: If no API key is present and we aren't in the Canvas environment, show setup UI
+        if (!firebaseConfig.apiKey) {
+            document.getElementById('setup-overlay').style.display = 'block';
+            console.error("Firebase API Key is missing. Please update the firebaseConfig object in the script tag.");
+        }
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const globalAppId = canvasAppId;
+
+        let user = null;
+        let activeTab = 'calendar';
+        let selectedDate = new Date().toISOString().split('T')[0];
+        let dailyData = { goals: [], weekly: [], monthly: [], uni: [], tutor: [] };
+        let timeData = { deviceTime: '', studyLogs: [] };
+        let visionData = { yearly: [], coreValues: [] };
+
+        async function initAuth() {
+            if (!firebaseConfig.apiKey) return;
+            try {
+                if (canvasAuthToken) {
+                    await signInWithCustomToken(auth, canvasAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.error("Auth error:", err);
+                // Fallback to anonymous if custom token fails
+                try { await signInAnonymously(auth); } catch(e) {}
+            }
+        }
+
+        onAuthStateChanged(auth, (u) => {
+            user = u;
+            if (u) {
+                document.getElementById('status').innerHTML = '<span class="status-dot"></span> Online';
+                setupListeners();
+            }
+        });
+
+        function setupListeners() {
+            if (!user) return;
+            
+            // Daily Logs
+            onSnapshot(doc(db, 'artifacts', globalAppId, 'users', user.uid, 'daily_logs', selectedDate), (d) => {
+                dailyData = d.exists() ? d.data() : { goals: [], weekly: [], monthly: [], uni: [], tutor: [] };
+                if (activeTab === 'calendar' || activeTab === 'analytics') render();
+            }, (err) => console.error("Daily logs sync error:", err));
+
+            // Time Usage
+            onSnapshot(doc(db, 'artifacts', globalAppId, 'users', user.uid, 'time_usage', selectedDate), (d) => {
+                timeData = d.exists() ? d.data() : { deviceTime: '', studyLogs: [] };
+                if (activeTab === 'screentime' || activeTab === 'analytics') render();
+            }, (err) => console.error("Time usage sync error:", err));
+
+            // Strategic Vision
+            onSnapshot(doc(db, 'artifacts', globalAppId, 'users', user.uid, 'strategic', 'vision'), (d) => {
+                visionData = d.exists() ? d.data() : { yearly: [], coreValues: [] };
+                if (activeTab === 'planning') render();
+            }, (err) => console.error("Vision sync error:", err));
+        }
+
+        window.switchTab = (tab) => {
+            activeTab = tab;
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(`nav-${tab}`).classList.add('active');
+            render();
+        };
+
+        function render() {
+            const container = document.getElementById('app-content');
+            if (activeTab === 'calendar') {
+                container.innerHTML = `
+                    <div class="card theme-indigo flex flex-col items-center gap-2">
+                        <span class="text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em]">Focus Date</span>
+                        <input type="date" value="${selectedDate}" onchange="changeDate(this.value)" class="text-center font-bold text-lg bg-indigo-500/5 rounded-lg px-2">
+                    </div>
+                    ${renderGoalSection('Daily Missions', dailyData.goals || [], 'goals', 'indigo', 'bg-indigo-500')}
+                    ${renderGoalSection('Weekly Milestones', dailyData.weekly || [], 'weekly', 'purple', 'bg-purple-500')}
+                    ${renderGoalSection('Monthly Vision', dailyData.monthly || [], 'monthly', 'pink', 'bg-pink-500')}
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="card theme-blue"><h4 class="text-[10px] font-black uppercase text-blue-400 mb-3">University</h4>${renderSmallList(dailyData.uni || [], 'uni', 'text-blue-200')}<div class="input-group mt-2"><input type="text" placeholder="Add..." onkeydown="handleQuickAdd(event, 'uni')"></div></div>
+                        <div class="card theme-emerald"><h4 class="text-[10px] font-black uppercase text-emerald-400 mb-3">Tutoring</h4>${renderSmallList(dailyData.tutor || [], 'tutor', 'text-emerald-200')}<div class="input-group mt-2"><input type="text" placeholder="Add..." onkeydown="handleQuickAdd(event, 'tutor')"></div></div>
+                    </div>
+                `;
+            } else if (activeTab === 'planning') {
+                container.innerHTML = `<div class="text-center py-4 mb-4"><h2 class="text-2xl font-black text-purple-400 uppercase italic">Strategic Planning</h2></div>${renderPlanningCard('2026 Core Pillars', visionData.yearly || [], 'yearly', 'purple', 'bg-purple-500')}${renderPlanningCard('Core Values', visionData.coreValues || [], 'coreValues', 'indigo', 'bg-indigo-500')}`;
+            } else if (activeTab === 'screentime') {
+                container.innerHTML = `<div class="card theme-cyan bg-gradient-to-br from-cyan-900/40 to-slate-900/60"><div class="flex items-center justify-between mb-4"><h3 class="text-xs font-black uppercase text-cyan-400">Total Screen Time</h3><i data-lucide="smartphone" class="w-4 h-4 text-cyan-400"></i></div><div class="input-group"><input type="text" value="${timeData.deviceTime || ''}" onchange="saveDeviceTime(this.value)" placeholder="e.g. 4h 15m" class="text-lg font-black text-cyan-300"></div></div><div class="space-y-4">${renderTimeCategory('Academic', 'blue')}${renderTimeCategory('Tuition', 'emerald')}${renderTimeCategory('Career', 'amber')}${renderTimeCategory('Self Growth', 'purple')}</div>`;
+            } else if (activeTab === 'analytics') {
+                const totalGoals = (dailyData.goals?.length || 0) + (dailyData.weekly?.length || 0);
+                const doneGoals = (dailyData.goals?.filter(g=>g.done).length || 0) + (dailyData.weekly?.filter(g=>g.done).length || 0);
+                const score = totalGoals > 0 ? Math.round((doneGoals/totalGoals)*100) : 0;
+                container.innerHTML = `<div class="text-center py-4 mb-2"><h2 class="text-2xl font-black text-emerald-400 uppercase italic">Performance Log</h2></div><div class="grid grid-cols-2 gap-4 mb-6"><div class="card theme-indigo text-center flex flex-col items-center"><span class="text-[10px] font-black text-slate-500 uppercase">Focus Score</span><div class="text-3xl font-black text-indigo-400 my-2">${score}%</div></div><div class="card theme-emerald text-center flex flex-col items-center"><span class="text-[10px] font-black text-slate-500 uppercase">Tasks Done</span><div class="text-3xl font-black text-emerald-400 my-2">${doneGoals}</div></div></div><div class="card theme-pink"><h3 class="text-[10px] font-black text-pink-400 uppercase tracking-widest mb-4">Time Distribution</h3>${(timeData.studyLogs || []).map(l => `<div class="flex justify-between items-center py-3 border-b border-white/5"><div><div class="text-sm font-bold text-white">${l.topic}</div><div class="text-[9px] px-1.5 py-0.5 bg-slate-800 rounded uppercase font-black text-slate-400">${l.category}</div></div><div class="text-emerald-400 font-black">${l.time}</div></div>`).join('') || '<p class="text-center text-slate-600 text-xs italic py-4">No work logged for today</p>'}</div>`;
+            }
+            lucide.createIcons();
+        }
+
+        window.changeDate = (val) => { selectedDate = val; setupListeners(); };
+
+        function renderGoalSection(title, items, type, color, btnColor) {
+            return `<div class="card theme-${color}"><div class="flex justify-between items-center mb-4"><h3 class="text-[10px] font-black uppercase text-${color}-400">${title}</h3><span class="text-[10px] font-black text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full">${items.filter(i=>i.done).length}/${items.length}</span></div><div class="mb-4">${items.map(item => `<div class="goal-item" onclick="toggleItem('${type}', ${item.id})"><div class="flex items-center gap-3"><div class="checkbox ${item.done ? 'bg-'+color+'-500 border-'+color+'-500' : ''}">${item.done ? '<i data-lucide="check" class="w-3 h-3 text-white"></i>' : ''}</div><span class="text-sm font-bold ${item.done ? 'line-through text-slate-600' : 'text-slate-200'}">${item.text}</span></div><i data-lucide="trash-2" class="w-4 h-4 text-slate-700" onclick="event.stopPropagation(); deleteItem('${type}', ${item.id})"></i></div>`).join('')}</div><div class="input-group"><input type="text" placeholder="Add..." id="input-${type}" onkeydown="if(event.key==='Enter') addItem('${type}')"><button class="btn-add ${btnColor}" onclick="addItem('${type}')"><i data-lucide="plus" class="w-4 h-4"></i></button></div></div>`;
+        }
+
+        function renderSmallList(items, type, textColor) {
+            return `<div class="space-y-2">${items.map(i => `<div class="flex justify-between items-center bg-black/30 p-2 rounded-lg text-[11px] font-bold ${textColor}"><span class="truncate pr-2">${i.text}</span><i data-lucide="x" class="w-3 h-3 text-slate-600" onclick="deleteSmallItem('${type}', ${i.id})"></i></div>`).join('')}</div>`;
+        }
+
+        function renderPlanningCard(title, items, type, color, btnColor) {
+            return `<div class="card theme-${color}"><h3 class="text-xs font-black uppercase tracking-widest text-${color}-400 mb-4">${title}</h3><div class="space-y-2 mb-4">${items.map(i => `<div class="flex justify-between items-center p-3 bg-white/5 rounded-xl border border-white/5"><span class="text-sm font-bold text-slate-200">${i.text}</span><i data-lucide="trash-2" class="w-4 h-4 text-slate-700" onclick="deleteVisionItem('${type}', ${i.id})"></i></div>`).join('')}</div><div class="input-group"><input type="text" placeholder="New priority..." id="input-vision-${type}" onkeydown="if(event.key==='Enter') addVisionItem('${type}')"><button class="btn-add ${btnColor}" onclick="addVisionItem('${type}')"><i data-lucide="plus" class="w-4 h-4"></i></button></div></div>`;
+        }
+
+        function renderTimeCategory(name, color) {
+            const logs = (timeData.studyLogs || []).filter(l => l.category === name);
+            return `<div class="card theme-${color}"><h4 class="text-[10px] font-black uppercase text-${color}-400 mb-3">${name} Log</h4><div class="space-y-2 mb-4">${logs.map(l => `<div class="flex justify-between items-center bg-black/20 p-2 rounded-lg text-xs"><span class="text-slate-300 font-bold">${l.topic}</span><div class="flex items-center gap-3"><span class="font-black text-${color}-400">${l.time}</span><i data-lucide="x" class="w-3 h-3 text-slate-700" onclick="deleteTimeLog(${l.id})"></i></div></div>`).join('')}</div><div class="flex gap-2"><div class="input-group flex-1"><input type="text" placeholder="Task..." id="time-topic-${name}"></div><div class="input-group w-20"><input type="text" placeholder="0h" id="time-val-${name}"></div><button class="btn-add bg-${color}-500" onclick="addTimeLog('${name}')"><i data-lucide="plus" class="w-4 h-4"></i></button></div></div>`;
+        }
+
+        window.addItem = async (type) => {
+            const el = document.getElementById(`input-${type}`);
+            if (!el.value || !user) return;
+            const items = [...(dailyData[type] || []), { text: el.value, id: Date.now(), done: false }];
+            await setDoc(doc(db, 'artifacts', globalAppId, 'users', user.uid, 'daily_logs', selectedDate), { [type]: items }, { merge: true });
+            el.value = '';
+        };
+
+        window.toggleItem = async (type, id) => {
+            if (!user) return;
+            const items = dailyData[type].map(i => i.id === id ? {...i, done: !i.done} : i);
+            await setDoc(doc(db, 'artifacts', globalAppId, 'users', user.uid, 'daily_logs', selectedDate), { [type]: items }, { merge: true });
+        };
+
+        window.deleteItem = async (type, id) => {
+            if (!user) return;
+            const items = dailyData[type].filter(i => i.id !== id);
+            await setDoc(doc(db, 'artifacts', globalAppId, 'users', user.uid, 'daily_logs', selectedDate), { [type]: items }, { merge: true });
+        };
+
+        window.handleQuickAdd = async (e, type) => {
+            if (!user || e.key !== 'Enter' || !e.target.value) return;
+            const items = [...(dailyData[type] || []), { text: e.target.value, id: Date.now() }];
+            await setDoc(doc(db, 'artifacts', globalAppId, 'users', user.uid, 'daily_logs', selectedDate), { [type]: items }, { merge: true });
+            e.target.value = '';
+        };
+
+        window.deleteSmallItem = async (type, id) => {
+            if (!user) return;
+            const items = dailyData[type].filter(i => i.id !== id);
+            await setDoc(doc(db, 'artifacts', globalAppId, 'users', user.uid, 'daily_logs', selectedDate), { [type]: items }, { merge: true });
+        };
+
+        window.saveDeviceTime = async (val) => {
+            if (!user) return;
+            await setDoc(doc(db, 'artifacts', globalAppId, 'users', user.uid, 'time_usage', selectedDate), { deviceTime: val }, { merge: true });
+        };
+
+        window.addTimeLog = async (cat) => {
+            if (!user) return;
+            const t = document.getElementById(`time-topic-${cat}`);
+            const v = document.getElementById(`time-val-${cat}`);
+            if (!t.value || !v.value) return;
+            const logs = [...(timeData.studyLogs || []), { category: cat, topic: t.value, time: v.value, id: Date.now() }];
+            await setDoc(doc(db, 'artifacts', globalAppId, 'users', user.uid, 'time_usage', selectedDate), { studyLogs: logs }, { merge: true });
+            t.value = ''; v.value = '';
+        };
+
+        window.deleteTimeLog = async (id) => {
+            if (!user) return;
+            const logs = timeData.studyLogs.filter(l => l.id !== id);
+            await setDoc(doc(db, 'artifacts', globalAppId, 'users', user.uid, 'time_usage', selectedDate), { studyLogs: logs }, { merge: true });
+        };
+
+        window.addVisionItem = async (type) => {
+            const el = document.getElementById(`input-vision-${type}`);
+            if (!el.value || !user) return;
+            const items = [...(visionData[type] || []), { text: el.value, id: Date.now() }];
+            await setDoc(doc(db, 'artifacts', globalAppId, 'users', user.uid, 'strategic', 'vision'), { [type]: items }, { merge: true });
+            el.value = '';
+        };
+
+        window.deleteVisionItem = async (type, id) => {
+            if (!user) return;
+            const items = visionData[type].filter(i => i.id !== id);
+            await setDoc(doc(db, 'artifacts', globalAppId, 'users', user.uid, 'strategic', 'vision'), { [type]: items }, { merge: true });
+        };
+
+        initAuth();
+        render(); // Initial render
+    </script>
+</body>
+</html>
